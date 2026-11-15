@@ -17,9 +17,9 @@ Open http://localhost:3000 and pick a concept.
 
 | Route | Concept |
 | --- | --- |
-| `/concept-1` | **Classic Desktop**: grey bevelled windows, teal desktop, Start menu and taskbar |
-| `/concept-2` | **Media Center Y2K**: video wallpaper, glossy windows, skinned player with a playlist |
-| `/concept-3` | **Void**: black 3D desktop where the icons are the 3D objects (inspired by awge.com/artists) |
+| `/concept-1` | **Void**: black 3D desktop where the icons are the 3D objects (inspired by awge.com/artists) |
+| `/concept-2` | **Classic Desktop**: grey bevelled windows, teal desktop, Start menu and taskbar |
+| `/concept-3` | **Media Center Y2K**: video wallpaper, glossy windows, skinned player with a playlist |
 | `/concept-4` | **Explorer 1-bit**: one maximised file explorer with folder tree and live preview |
 
 All four render from the same content list in `src/lib/content.ts`.

@@ -4,6 +4,18 @@ import s from "./page.module.css";
 const concepts = [
   {
     href: "/concept-1",
+    name: "Void (3D Desktop)",
+    pitch:
+      "Inspired by awge.com/artists. A black desktop where the icons are the 3D objects themselves, floating in space. Click one and a stark window opens.",
+    swatch: (
+      <div style={{ position: "absolute", inset: 0, background: "#000", display: "grid", placeItems: "center" }}>
+        <div style={{ width: 70, height: 70, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #fff, #777 40%, #111 75%)" }} />
+        <span style={{ position: "absolute", left: 12, top: 10, color: "#fff", font: "11px monospace" }}>CHIKA ///</span>
+      </div>
+    ),
+  },
+  {
+    href: "/concept-2",
     name: "Classic Desktop",
     pitch:
       "The straight read of the brief. Grey bevelled windows, a teal desktop, a Start menu and taskbar. Every piece of work is a file you double-click.",
@@ -17,7 +29,7 @@ const concepts = [
     ),
   },
   {
-    href: "/concept-2",
+    href: "/concept-3",
     name: "Media Center Y2K",
     pitch:
       "The showreel is the wallpaper. Glossy, bubbly chrome and a skinned media player that queues the video work. Leans into film and motion.",
@@ -30,22 +42,10 @@ const concepts = [
     ),
   },
   {
-    href: "/concept-3",
-    name: "Void (3D Desktop)",
-    pitch:
-      "Inspired by awge.com/artists. A black desktop where the icons are the 3D objects themselves, floating in space. Click one and a stark window opens.",
-    swatch: (
-      <div style={{ position: "absolute", inset: 0, background: "#000", display: "grid", placeItems: "center" }}>
-        <div style={{ width: 70, height: 70, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #fff, #777 40%, #111 75%)" }} />
-        <span style={{ position: "absolute", left: 12, top: 10, color: "#fff", font: "11px monospace" }}>CHIKA ///</span>
-      </div>
-    ),
-  },
-  {
     href: "/concept-4",
     name: "Explorer 1-bit",
     pitch:
-      "One maximised file-explorer window in crisp black and white. Folder tree, icon view and a live preview pane. Fast to browse and easy on phones.",
+      "The whole site is one big folder window, like browsing files on an old computer. Pick a folder (3D, Film, Stills) on the left, click a file and it plays or spins in the preview on the right. No overlapping windows, so it's the simplest to use on phones.",
     swatch: (
       <div style={{ position: "absolute", inset: 0, background: "#fff", backgroundImage: "radial-gradient(#000 1px, transparent 1px)", backgroundSize: "4px 4px" }}>
         <div style={{ position: "absolute", inset: "12%", background: "#fff", border: "2px solid #000", display: "grid", gridTemplateColumns: "1fr 2fr" }}>

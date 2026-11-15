@@ -2,163 +2,282 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #000;
-  color: #fff;
-  font: 12px/1.4 var(--font-geist-mono), ui-monospace, monospace;
+  color: #08204f;
+  font-size: 13px;
+  user-select: none;
+  background: #0b1b5c;
 }
-.top {
+.wallpaper {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 18px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-bottom: 1px solid #ffffff1f;
-  z-index: 100000;
-  background: #000a;
+  inset: 0;
+  filter: saturate(1.2);
 }
-.dim {
-  color: #888;
-}
-.spacer {
-  flex: 1;
-}
-.back {
-  text-decoration: none;
-  color: #fff;
-}
-.back:hover {
-  color: #ff3b1f;
-}
-.index {
+.sheen {
   position: absolute;
-  left: 18px;
-  top: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% -20%, #ffffff55, transparent 60%),
+    repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 3px);
 }
-.index button {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  text-align: left;
-  cursor: pointer;
-}
-.index button:hover,
-.index .on {
-  color: #fff;
-}
-.index .on::after {
-  content: " ←";
-  color: #ff3b1f;
-}
-.n {
-  color: #444;
-  font-size: 10px;
-}
-.hint {
+.brand {
   position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  color: #555;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 10px;
+  right: 28px;
+  top: 22px;
+  text-align: right;
+  color: #fff;
+  text-shadow: 0 2px 12px #0008;
   pointer-events: none;
 }
-.window {
-  background: #000;
-  border: 1px solid #444;
+.logo {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 56px);
+  letter-spacing: 0.12em;
+  background: linear-gradient(#fff 40%, #9fd8ff 55%, #fff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #2457d6);
 }
-.winActive {
-  border-color: #fff;
-  box-shadow: 8px 8px 0 #ff3b1f;
+.role {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Icons */
+.icon {
+  position: absolute;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.bubble {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 25%, #ffffffee, #bfe6ffaa 35%, #2457d655 70%, #ffffff33);
+  box-shadow: inset 0 -6px 12px #2457d655, 0 6px 16px #0005;
+  transition: transform 0.15s ease;
+}
+.icon:hover .bubble {
+  transform: scale(1.08) translateY(-2px);
+}
+.label {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #08204faa;
+  color: #fff;
+  font-size: 11px;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+/* Windows */
+.window {
+  border-radius: 16px;
+  background: linear-gradient(#f3f8ffee, #cfdcf2ee);
+  box-shadow: 0 20px 50px #0007, inset 0 1px #fff, 0 0 0 1px #ffffff88;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
 }
 .titlebar {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: linear-gradient(#e9eef7, #b8c6dd);
+  border-bottom: 1px solid #8fa5c8;
+  touch-action: none;
+}
+.active {
+  background: linear-gradient(#7fd3ff, #2a77e8 52%, #1d5fd0 53%, #4fa0ff);
+  color: #fff;
+  text-shadow: 0 1px 1px #0006;
+}
+.titleText {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lights {
+  display: flex;
+  gap: 7px;
+}
+.lights button {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #0003;
+  box-shadow: inset 0 2px 2px #fff8, inset 0 -2px 3px #0003;
+  cursor: pointer;
+}
+.lClose { background: #ff6a4d; }
+.lMin { background: #ffcf3f; }
+.lMax { background: #4ed46a; }
+.body {
+  background: #fff;
+  overflow: auto;
+  user-select: text;
+}
+.playerWin .body {
+  background: linear-gradient(#253a6d, #0d1736);
+}
+
+/* Media player */
+.player {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  height: 100%;
+  gap: 10px;
+  padding: 10px;
+}
+.screen {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: inset 0 0 0 2px #0008, 0 0 0 2px #7fb6ff66;
+}
+.playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  color: #dbe8ff;
+}
+.plHead {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.track {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #ffffff22;
+  background: #ffffff0d;
+  cursor: pointer;
+}
+.track:hover {
+  background: #ffffff1f;
+}
+.trackOn {
+  background: linear-gradient(#5fb4ff, #2457d6);
+  border-color: #b8dcff;
+  color: #fff;
+}
+.trackNo {
+  font-family: var(--font-display);
+  font-size: 12px;
+  opacity: 0.8;
+}
+.trackMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.trackMeta b {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trackMeta small {
+  opacity: 0.7;
+  font-size: 11px;
+}
+.marquee {
+  margin-top: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 6px 0;
+  border-radius: 6px;
+  background: #000;
+  color: #b6ff5e;
+  font: 11px/1 var(--font-geist-mono), monospace;
+}
+.marquee span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 14s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-100%); }
+}
+
+/* Dock */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 100000;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 4px 0 10px;
-  border-bottom: 1px solid #444;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  touch-action: none;
-  cursor: grab;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+  border-radius: 22px;
+  background: linear-gradient(#ffffffcc, #b9cbe8cc);
+  box-shadow: 0 10px 30px #0006, inset 0 1px #fff;
+  backdrop-filter: blur(10px);
 }
-.winActive .titlebar {
-  border-color: #fff;
+.dockTasks {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
 }
-.titlebar button {
-  width: 20px;
-  height: 20px;
-  border: 1px solid #444;
-  background: none;
-  color: #fff;
+.pill {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 15px;
+  border: 1px solid #7f9bc8;
+  background: linear-gradient(#ffffff, #d6e2f5);
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
-  line-height: 1;
+  color: #08204f;
 }
-.titlebar button:hover {
-  background: #fff;
-  color: #000;
-}
-.body {
-  overflow: auto;
-  user-select: text;
-  color: #ddd;
-}
-.body a {
-  color: #ff3b1f;
+.pillOn {
+  background: linear-gradient(#7fd3ff, #2a77e8);
+  color: #fff;
+  border-color: #1d5fd0;
 }
 
 @media (max-width: 700px) {
-  .index {
-    top: auto;
-    bottom: 40px;
-    left: 12px;
-    right: 12px;
-    max-height: 40vh;
-    overflow: auto;
-    background: #000c;
-    padding: 8px;
+  .player {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
-  .hint,
-  .top .dim {
+  .screen {
+    aspect-ratio: 16 / 9;
+  }
+  .brand {
     display: none;
   }
-}
-
-.cursorLabel {
-  position: fixed;
-  z-index: 50;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  background: #fff;
-  color: #000;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
-}
-.cursorLabel span {
-  text-transform: none;
-  letter-spacing: 0;
-  color: #555;
 }

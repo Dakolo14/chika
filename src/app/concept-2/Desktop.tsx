@@ -1,153 +1,138 @@
 "use client";
 
 import Link from "next/link";
-import { Michroma } from "next/font/google";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { items, owner, type Item } from "@/lib/content";
 import { useWindowManager } from "@/components/desktop/useWindowManager";
 import Window from "@/components/desktop/Window";
 import Icon from "@/components/desktop/Icon";
 import Clock from "@/components/desktop/Clock";
-import VideoPlayer from "@/components/media/VideoPlayer";
 import ItemContent from "@/components/media/ItemContent";
 import s from "./styles.module.css";
 
-const display = Michroma({ weight: "400", subsets: ["latin"], variable: "--font-display" });
-const palette = { a: "#b6ff5e", b: "#2457d6", c: "#eaf6ff", ink: "#08204f" };
-const videos = items.filter((i) => i.kind === "video");
-const wallpapers = ["/video/loop-a.mp4", "/video/loop-b.mp4"];
+const palette = { a: "#ffd75e", b: "#1d3fbb", c: "#ffffff", ink: "#000000" };
 
-// Hand-placed "scattered" layout, as % of the viewport.
-const startPos: Record<string, [number, number]> = {
-  about: [4, 8], reel: [12, 30], sculpture: [5, 52], figure: [16, 66], object: [80, 12],
-  "loop-a": [88, 34], "loop-b": [78, 56], stills: [90, 72], instagram: [62, 80], vimeo: [70, 86], contact: [26, 84],
-};
+const sizeFor = (item: Item) =>
+  item.kind === "video" ? { w: 720, h: 460 } : item.kind === "model" ? { w: 520, h: 480 } : item.kind === "gallery" ? { w: 560, h: 460 } : { w: 420, h: 300 };
 
 export default function Desktop() {
   const wm = useWindowManager();
-  const [nowPlaying, setNowPlaying] = useState<Item>(videos[0]);
-  const [wall, setWall] = useState(0);
-  const [pos, setPos] = useState(startPos);
-  const dragged = useRef(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [startOpen, setStartOpen] = useState(false);
 
   useEffect(() => {
-    const vw = window.innerWidth;
-    wm.open("player", { w: Math.min(820, vw - 24), h: 520 });
+    if (window.innerWidth >= 700) wm.open("about", { w: 420, h: 300, x: 220, y: 60 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const launch = (item: Item) => {
-    if (item.kind === "link") return void window.open(item.src, "_blank", "noopener");
-    if (item.kind === "video") {
-      setNowPlaying(item);
-      return wm.open("player");
+    setStartOpen(false);
+    if (item.kind === "link") {
+      window.open(item.src, "_blank", "noopener");
+      return;
     }
-    wm.open(item.id, item.kind === "model" ? { w: 500, h: 500 } : item.kind === "gallery" ? { w: 560, h: 480 } : { w: 420, h: 300 });
+    wm.open(item.id, sizeFor(item));
   };
 
-  const onIconDown = (e: PointerEvent<HTMLButtonElement>, id: string) => {
-    dragged.current = false;
-    const sx = e.clientX, sy = e.clientY;
-    const [px, py] = pos[id];
-    const move = (ev: globalThis.PointerEvent) => {
-      const dx = ev.clientX - sx, dy = ev.clientY - sy;
-      if (Math.abs(dx) + Math.abs(dy) > 4) dragged.current = true;
-      setPos((p) => ({
-        ...p,
-        [id]: [Math.min(94, Math.max(0, px + (dx / window.innerWidth) * 100)), Math.min(88, Math.max(0, py + (dy / window.innerHeight) * 100))],
-      }));
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+  // Double-click on desktop, single tap on touch screens.
+  const onIconClick = (e: MouseEvent, item: Item) => {
+    e.stopPropagation();
+    setSelected(item.id);
+    const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
+    if (e.detail >= 2 || touch) launch(item);
   };
 
   return (
-    <div className={`${s.root} ${display.variable}`}>
-      <div className={s.wallpaper}>
-        <VideoPlayer key={wall} src={wallpapers[wall]} autoPlay loop controls={false} fit="cover" />
+    <div className={s.root} onClick={() => { setSelected(null); setStartOpen(false); }}>
+      <div className={s.icons}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            className={`${s.icon} ${selected === item.id ? s.selected : ""}`}
+            onClick={(e) => onIconClick(e, item)}
+            onKeyDown={(e) => e.key === "Enter" && launch(item)}
+          >
+            <Icon kind={item.kind} palette={palette} />
+            <span>{item.label}</span>
+          </button>
+        ))}
       </div>
-      <div className={s.sheen} />
-
-      <header className={s.brand}>
-        <span className={s.logo}>{owner.name.toUpperCase()}</span>
-        <span className={s.role}>{owner.role}</span>
-      </header>
-
-      {items.map((item) => (
-        <button
-          key={item.id}
-          className={s.icon}
-          style={{ left: `${pos[item.id][0]}%`, top: `${pos[item.id][1]}%` }}
-          onPointerDown={(e) => onIconDown(e, item.id)}
-          onClick={() => !dragged.current && launch(item)}
-        >
-          <span className={s.bubble}><Icon kind={item.kind} size={34} palette={palette} /></span>
-          <span className={s.label}>{item.label}</span>
-        </button>
-      ))}
 
       {wm.wins.map((win) => {
-        const isPlayer = win.id === "player";
-        const item = isPlayer ? undefined : items.find((i) => i.id === win.id)!;
-        const title = isPlayer ? `ChikaPlayer — ${nowPlaying.label}` : item!.label;
+        const item = items.find((i) => i.id === win.id)!;
         return (
           <Window
             key={win.id}
             win={win}
             wm={wm}
-            title={title}
-            className={`${s.window} ${isPlayer ? s.playerWin : ""}`}
-            bodyClassName={s.body}
-            maxInset={{ top: 0, bottom: 56 }}
+            title={item.label}
+            className={s.window}
+            bodyClassName={`${s.body} ${item.kind === "video" || item.kind === "model" ? s.bodyMedia : ""}`}
+            maxInset={{ bottom: 30 }}
             chrome={(c) => (
               <div className={`${s.titlebar} ${c.active ? s.active : ""}`} {...c.dragHandle}>
-                <span className={s.lights}>
-                  <button onClick={c.onClose} aria-label="Close" className={s.lClose} />
-                  <button onClick={c.onMinimize} aria-label="Minimize" className={s.lMin} />
-                  <button onClick={c.onToggleMax} aria-label="Maximize" className={s.lMax} />
-                </span>
+                <Icon kind={item.kind} size={16} palette={palette} />
                 <span className={s.titleText}>{c.title}</span>
+                <button className={s.tbtn} onClick={c.onMinimize} aria-label="Minimize"><span className={s.gMin} /></button>
+                <button className={s.tbtn} onClick={c.onToggleMax} aria-label="Maximize"><span className={c.maximized ? s.gRestore : s.gMax} /></button>
+                <button className={s.tbtn} onClick={c.onClose} aria-label="Close"><span className={s.gClose}>×</span></button>
               </div>
             )}
           >
-            {isPlayer ? (
-              <div className={s.player}>
-                <div className={s.screen}>
-                  <VideoPlayer key={nowPlaying.id} src={nowPlaying.src!} poster={nowPlaying.poster} autoPlay={!nowPlaying.src!.includes(".m3u8")} />
-                </div>
-                <aside className={s.playlist}>
-                  <div className={s.plHead}>Playlist</div>
-                  {videos.map((v, i) => (
-                    <button key={v.id} className={`${s.track} ${v.id === nowPlaying.id ? s.trackOn : ""}`} onClick={() => setNowPlaying(v)}>
-                      <span className={s.trackNo}>{String(i + 1).padStart(2, "0")}</span>
-                      <span className={s.trackMeta}><b>{v.label}</b><small>{v.blurb}</small></span>
-                    </button>
-                  ))}
-                  <div className={s.marquee}><span>now playing ✦ {nowPlaying.label} ✦ {nowPlaying.blurb} ✦ {owner.name} ✦</span></div>
-                </aside>
+            {item.kind === "model" ? (
+              <div className={s.modelWrap}>
+                <ItemContent item={item} modelBackground="#ffffff" />
+                <div className={s.status}><span>{item.blurb}</span><span>{item.year}</span></div>
               </div>
             ) : (
-              <ItemContent item={item!} modelBackground="radial-gradient(circle at 50% 30%, #ffffff, #b9d3f5)" />
+              <ItemContent item={item} />
             )}
           </Window>
         );
       })}
 
-      <footer className={s.dock}>
-        <Link href="/" className={s.pill}>◀ Concepts</Link>
-        <button className={s.pill} onClick={() => setWall((w) => (w + 1) % wallpapers.length)}>✺ Wallpaper</button>
-        <div className={s.dockTasks}>
-          {wm.wins.map((win) => (
-            <button key={win.id} className={`${s.pill} ${wm.activeId === win.id ? s.pillOn : ""}`} onClick={() => (wm.activeId === win.id ? wm.minimize(win.id) : wm.focus(win.id))}>
-              {win.id === "player" ? "▶ Player" : items.find((i) => i.id === win.id)!.label}
-            </button>
-          ))}
+      {startOpen && (
+        <div className={s.start} onClick={(e) => e.stopPropagation()}>
+          <div className={s.startBand}><span>{owner.name}<b>OS</b></span></div>
+          <ul>
+            {items.map((item) => (
+              <li key={item.id}>
+                <button onClick={() => launch(item)}>
+                  <Icon kind={item.kind} size={22} palette={palette} />
+                  {item.label.replace(/\.\w+$/, "")}
+                </button>
+              </li>
+            ))}
+            <li className={s.sep} />
+            <li>
+              <Link href="/" className={s.startLink}>⏻ Back to concepts</Link>
+            </li>
+          </ul>
         </div>
-        <span className={s.pill}><Clock /></span>
+      )}
+
+      <footer className={s.taskbar} onClick={(e) => e.stopPropagation()}>
+        <button className={`${s.startBtn} ${startOpen ? s.pressed : ""}`} onClick={() => setStartOpen((v) => !v)}>
+          <span className={s.flag} aria-hidden><i /><i /><i /><i /></span>
+          Start
+        </button>
+        <div className={s.tasks}>
+          {wm.wins.map((win) => {
+            const item = items.find((i) => i.id === win.id)!;
+            const active = wm.activeId === win.id;
+            return (
+              <button
+                key={win.id}
+                className={`${s.task} ${active ? s.pressed : ""}`}
+                onClick={() => (active ? wm.minimize(win.id) : wm.focus(win.id))}
+              >
+                <Icon kind={item.kind} size={16} palette={palette} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className={s.tray}><Clock /></div>
       </footer>
     </div>
   );
