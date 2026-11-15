@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# chika
 
-## Getting Started
+Portfolio site for Chika: an old-desktop style site where icons open windows, 3D models and videos.
 
-First, run the development server:
+Next.js (App Router, TypeScript), react-three-fiber for 3D, hls.js for streamed video.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and pick a concept.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Design concepts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Concept |
+| --- | --- |
+| `/concept-1` | **Classic Desktop**: grey bevelled windows, teal desktop, Start menu and taskbar |
+| `/concept-2` | **Media Center Y2K**: video wallpaper, glossy windows, skinned player with a playlist |
+| `/concept-3` | **Void**: black 3D desktop where the icons are the 3D objects (inspired by awge.com/artists) |
+| `/concept-4` | **Explorer 1-bit**: one maximised file explorer with folder tree and live preview |
 
-## Learn More
+All four render from the same content list in `src/lib/content.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/lib/content.ts                 portfolio items (edit this to add work)
+src/components/media/              VideoPlayer (MP4 + HLS), ModelViewer (GLB), Gallery, ItemContent
+src/components/desktop/            shared window manager, draggable Window, icons, clock
+src/app/concept-*/                 one folder per design concept
+public/models/*.glb                placeholder models (scripts/make-placeholder-models.mjs)
+public/video/*                     small placeholder loops
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Adding real work
 
-## Deploy on Vercel
+**3D models (Blender).** File > Export > glTF 2.0, format *glTF Binary (.glb)*. Apply transforms, keep textures at 2K or below, and turn on Draco or Meshopt compression. Aim for under ~10 MB per model. Put the file in `public/models/` (or on a CDN) and point an item's `src` at it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**4K video.** Don't commit or serve the master files (up to ~1 GB) directly. Upload them to a video streaming host, which transcodes to adaptive HLS so each visitor gets the quality their connection can handle, up to 4K:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Mux**: simplest developer setup, good player analytics.
+- **Cloudflare Stream**: cheap flat pricing per minute stored and delivered.
+- **Bunny Stream**: lowest cost, good for a personal portfolio.
+
+Put the resulting `.m3u8` playback URL in the item's `src`. `VideoPlayer` already plays HLS (native on Safari/iOS, hls.js elsewhere). Short muted loops (wallpapers, previews) can stay as small MP4s in `public/video/`.
