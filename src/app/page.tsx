@@ -6,10 +6,14 @@ const concepts = [
     href: "/concept-1",
     name: "Void (3D Desktop)",
     pitch:
-      "Inspired by awge.com/artists. A black desktop where the icons are the 3D objects themselves, floating in space. Click one and a stark window opens.",
+      "Inspired by awge.com/artists. A black desktop of floating 3D folders (About Me, 3D Work, Films, Stills, Links, Contact). Hover one and it opens a crack; click it and its contents open in a stark window.",
     swatch: (
       <div style={{ position: "absolute", inset: 0, background: "#000", display: "grid", placeItems: "center" }}>
-        <div style={{ width: 70, height: 70, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #fff, #777 40%, #111 75%)" }} />
+        <div style={{ position: "relative", width: 96, height: 66 }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: 38, height: 14, borderRadius: "4px 4px 0 0", background: "#cfcac0" }} />
+          <div style={{ position: "absolute", left: 0, top: 10, right: 0, bottom: 0, borderRadius: 4, background: "#ff3b1f" }} />
+          <div style={{ position: "absolute", left: 0, top: 18, right: 0, bottom: 0, borderRadius: 4, background: "#e6e1d6", transform: "perspective(200px) rotateX(-18deg)", transformOrigin: "bottom" }} />
+        </div>
         <span style={{ position: "absolute", left: 12, top: 10, color: "#fff", font: "11px monospace" }}>CHIKA ///</span>
       </div>
     ),

@@ -162,3 +162,45 @@
   letter-spacing: 0;
   color: #555;
 }
+
+/* Folder window */
+.folderView {
+  padding: 14px;
+}
+.folderMeta {
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+.folderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.fileTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #333;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.fileTile:hover {
+  border-color: #fff;
+  box-shadow: 4px 4px 0 #ff3b1f;
+}
+.fileTile b {
+  font-size: 11px;
+  font-weight: 500;
+  word-break: break-word;
+}
+.fileTile span {
+  font-size: 10px;
+  color: #777;
+}
