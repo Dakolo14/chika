@@ -37,7 +37,7 @@ export default function Window({ win, wm, title, className, bodyClassName, maxIn
     const drag = { dx: e.clientX - win.x, dy: e.clientY - win.y };
     const move = (ev: globalThis.PointerEvent) => {
       const x = Math.min(window.innerWidth - 60, Math.max(-win.w + 80, ev.clientX - drag.dx));
-      const y = Math.min(window.innerHeight - 40, Math.max(0, ev.clientY - drag.dy));
+      const y = Math.min(window.innerHeight - 40, Math.max(28, ev.clientY - drag.dy));
       wm.move(win.id, x, y);
     };
     const up = () => {

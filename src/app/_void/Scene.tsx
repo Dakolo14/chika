@@ -154,10 +154,10 @@ export default function Scene({ folders, hovered, onHover, onOpen }: Props) {
     return folders.map((_, i): [number, number, number] => {
       const c = i % cols, r = Math.floor(i / cols);
       const x = (c - (cols - 1) / 2) * gx;
-      return [x, ((rows - 1) / 2 - r) * gy - 0.1, -Math.abs(x) * 0.25];
+      return [x, ((rows - 1) / 2 - r) * gy + (narrow ? 0.35 : 0.15), -Math.abs(x) * 0.25];
     });
   }, [folders, narrow]);
-  const camZ = narrow ? 11 : 7;
+  const camZ = narrow ? 10 : 7;
 
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [0, 0, camZ], fov: 45 }} style={{ position: "absolute", inset: 0 }}>

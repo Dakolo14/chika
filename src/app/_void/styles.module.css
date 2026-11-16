@@ -1,0 +1,437 @@
+.root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font: 12px/1.4 var(--font-geist-mono), ui-monospace, monospace;
+  -webkit-tap-highlight-color: transparent;
+}
+.spacer {
+  flex: 1;
+}
+
+/* ---------- Menu bar (macOS touch) ---------- */
+.menubar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(28px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 100000;
+  background: #0a0a0acc;
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-bottom: 1px solid #ffffff14;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 13px;
+}
+.menuWrap {
+  position: relative;
+}
+.menuItem {
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #fff;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.menuItem:hover,
+.menuOn {
+  background: #ffffff26;
+}
+.brand {
+  font-weight: 700;
+}
+.mark {
+  color: #ff3b1f;
+  font-size: 14px;
+}
+.menuDim {
+  color: #ffffff99;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+.dropdown {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  min-width: 220px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #1c1c1ee6;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid #ffffff1f;
+  box-shadow: 0 16px 40px #000a;
+  display: flex;
+  flex-direction: column;
+}
+.dropdown button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #fff;
+  text-align: left;
+  font-size: 13px;
+}
+.dropdown button span {
+  color: #ffffff66;
+}
+.dropdown button:hover:not(:disabled) {
+  background: #ff3b1f;
+}
+.dropdown button:disabled {
+  color: #ffffff4d;
+}
+.dropdown hr {
+  border: 0;
+  border-top: 1px solid #ffffff1f;
+  margin: 4px 8px;
+}
+
+/* ---------- Hover label + hint ---------- */
+.cursorLabel {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.cursorLabel span {
+  text-transform: none;
+  letter-spacing: 0;
+  color: #555;
+}
+.hint {
+  position: absolute;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: #555;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Dock (macOS touch) ---------- */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90000;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  border-radius: 20px;
+  background: #ffffff14;
+  border: 1px solid #ffffff1f;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 10px 30px #0008;
+}
+.dockItem {
+  position: relative;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  transform-origin: bottom;
+}
+.dockItem:hover,
+.dockHot {
+  transform: scale(1.22) translateY(-4px);
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.82);
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #1c1c1eee;
+  border: 1px solid #ffffff26;
+  color: #fff;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.dockItem:hover .tip,
+.dockHot .tip {
+  opacity: 1;
+}
+/* little folder drawn in CSS, matching the 3D ones */
+.miniFolder {
+  position: relative;
+  width: 44px;
+  height: 34px;
+  margin-top: 4px;
+}
+.miniFolder i,
+.miniFolder b,
+.miniFolder::before {
+  position: absolute;
+  border-radius: 4px;
+}
+.miniFolder::before {
+  content: "";
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 9px;
+  background: #cfcac0;
+  border-radius: 4px 4px 0 0;
+}
+.miniFolder i {
+  left: 0;
+  right: 0;
+  top: 5px;
+  bottom: 0;
+  background: #cfcac0;
+}
+.miniFolder b {
+  left: 0;
+  right: 0;
+  top: 10px;
+  bottom: 0;
+  background: linear-gradient(#ece8df, #d6d1c6);
+  transform-origin: bottom;
+  transition: transform 0.18s;
+}
+.dockItem:hover .miniFolder i,
+.dockHot .miniFolder i {
+  background: #ff3b1f;
+}
+.dockItem:hover .miniFolder b,
+.dockHot .miniFolder b {
+  transform: perspective(80px) rotateX(-28deg);
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.dotOn {
+  background: #fff;
+}
+
+/* ---------- Windows: Void look, Mac chrome ---------- */
+.window {
+  background: #0b0b0b;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px #000c;
+}
+.winActive {
+  border-color: #ffffff73;
+  box-shadow: 0 24px 60px #000c, 6px 6px 0 #ff3b1f;
+}
+.titlebar {
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid #ffffff1f;
+  background: linear-gradient(#1a1a1a, #121212);
+  touch-action: none;
+  cursor: default;
+}
+.titleText {
+  flex: 1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+}
+.winActive .titleText {
+  color: #fff;
+}
+.lights,
+.lightsSpacer {
+  width: 54px;
+  flex: none;
+}
+.lights {
+  display: flex;
+  gap: 8px;
+}
+.lights button {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #3a3a3c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font: 700 10px/1 system-ui, sans-serif;
+  color: #0009;
+}
+.lights button span {
+  opacity: 0;
+  margin-top: -1px;
+}
+.winActive .lClose { background: #ff5f57; }
+.winActive .lMin { background: #febc2e; }
+.winActive .lMax { background: #28c840; }
+.lights:hover button span {
+  opacity: 1;
+}
+.body {
+  overflow: auto;
+  user-select: text;
+  color: #ddd;
+}
+.body a {
+  color: #ff3b1f;
+}
+
+/* ---------- Folder window ---------- */
+.folderView {
+  padding: 14px;
+}
+.folderMeta {
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+.folderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.fileTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.fileTile:hover {
+  border-color: #fff;
+  box-shadow: 4px 4px 0 #ff3b1f;
+}
+.fileTile b {
+  font-size: 11px;
+  font-weight: 500;
+  word-break: break-word;
+}
+.fileTile span {
+  font-size: 10px;
+  color: #777;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  .hideSm,
+  .hint {
+    display: none;
+  }
+  .menubar {
+    font-size: 12px;
+  }
+  .dock {
+    gap: 2px;
+    padding: 6px 6px 4px;
+    border-radius: 18px;
+    max-width: calc(100vw - 16px);
+  }
+  .dockItem {
+    width: 50px;
+  }
+  .dockItem:hover,
+  .dockHot {
+    transform: none;
+  }
+  .tip {
+    display: none;
+  }
+  /* windows open full screen on phones: square the corners and drop the offset */
+  .window {
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+  .winActive {
+    box-shadow: none;
+  }
+  .titlebar {
+    height: 44px;
+  }
+  .lights {
+    gap: 12px;
+    width: 76px;
+  }
+  .lightsSpacer {
+    width: 76px;
+  }
+  .lights button {
+    width: 16px;
+    height: 16px;
+  }
+  .lights button span {
+    opacity: 1;
+  }
+  .folderGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* keep content (e.g. video controls) clear of the dock */
+  .body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (hover: none) {
+  .cursorLabel {
+    display: none;
+  }
+}

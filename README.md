@@ -11,29 +11,29 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and pick a concept.
+Open http://localhost:3000.
 
-## Design concepts
+## The design
 
-| Route | Concept |
-| --- | --- |
-| `/concept-1` | **Void**: black desktop of floating 3D folders that open into windows (inspired by awge.com/artists) |
-| `/concept-2` | **Classic Desktop**: grey bevelled windows, teal desktop, Start menu and taskbar |
-| `/concept-3` | **Media Center Y2K**: video wallpaper, glossy windows, skinned player with a playlist |
-| `/concept-4` | **Explorer 1-bit**: one maximised file explorer with folder tree and live preview |
+A black "void" desktop of floating 3D folders (About Me, 3D Work, Films, Stills, Links, Contact), with light macOS touches: a menu bar, traffic-light windows and a dock. Hover a folder to peek inside; click to open it. On phones, folders stack in two columns and windows open full screen.
 
-All four render from the same content list in `src/lib/content.ts`.
+Folders are defined in `src/app/_void/folders.ts`; the content itself lives in `src/lib/content.ts`.
 
 ## Project layout
 
 ```
+src/app/page.tsx                   home page (renders the Void desktop)
+src/app/_void/                     Void desktop: 3D folder scene, menu bar, dock, windows
 src/lib/content.ts                 portfolio items (edit this to add work)
 src/components/media/              VideoPlayer (MP4 + HLS), ModelViewer (GLB), Gallery, ItemContent
-src/components/desktop/            shared window manager, draggable Window, icons, clock
-src/app/concept-*/                 one folder per design concept
+src/components/desktop/            window manager, draggable Window, icons, clock
 public/models/*.glb                placeholder models (scripts/make-placeholder-models.mjs)
 public/video/*                     small placeholder loops
 ```
+
+## Deploying
+
+Pushing to `main` deploys automatically on Vercel (project `dakolo14s-projects/chika`).
 
 ## Adding real work
 

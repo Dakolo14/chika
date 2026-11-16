@@ -38,7 +38,7 @@ export function useWindowManager() {
       const h = Math.min(opts.h ?? 400, vh - 80);
       const step = (cascade.current++ % 6) * 28;
       const x = opts.x ?? Math.max(8, Math.min(vw - w - 8, vw / 2 - w / 2 - 80 + step));
-      const y = opts.y ?? Math.max(8, Math.min(vh - h - 60, vh / 2 - h / 2 - 60 + step));
+      const y = opts.y ?? Math.max(40, Math.min(vh - h - 90, vh / 2 - h / 2 - 50 + step));
       return [...ws, { id, x, y, w, h, z, minimized: false, maximized: vw < 700 }];
     });
   }, []);
