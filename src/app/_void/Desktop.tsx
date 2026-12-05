@@ -108,6 +108,7 @@ export default function Desktop() {
             <div className={s.dropdown}>
               <button onClick={() => openItem(byId("about"))}>About {owner.alias}</button>
               <button onClick={() => openItem(byId("contact"))}>Let’s Talk…</button>
+              <a href={owner.portfolio.href} target="_blank" rel="noreferrer">{owner.portfolio.name}<span>↗</span></a>
               <a href={owner.brand.href} target="_blank" rel="noreferrer">{owner.brand.name}<span>↗</span></a>
               <hr />
               <button onClick={closeAll} disabled={!wm.wins.length}>Close All Windows</button>
@@ -129,6 +130,10 @@ export default function Desktop() {
         </div>
         <span className={`${s.menuDim} ${s.hideSm}`}>{owner.role}</span>
         <span className={s.spacer} />
+        <a className={`${s.menuDim} ${s.menuLink} ${s.menuHot}`} href={owner.portfolio.href} target="_blank" rel="noreferrer">
+          <span className={s.hideSm}>{owner.portfolio.name}</span>
+          <span className={s.showSm}>Portfolio</span> ↗
+        </a>
         <a className={`${s.menuDim} ${s.menuLink} ${s.hideSm}`} href={owner.brand.href} target="_blank" rel="noreferrer">{owner.brand.name} ↗</a>
         <span className={s.menuDim}><Clock format="long" /></span>
       </header>
@@ -164,6 +169,16 @@ export default function Desktop() {
             <span className={`${s.dot} ${isOpen(f) ? s.dotOn : ""}`} />
           </button>
         ))}
+        <span className={s.dockDivider} aria-hidden />
+        {/* his main portfolio, as an "app" in the dock */}
+        <a className={`${s.dockItem} ${s.dockApp}`} href={owner.portfolio.href} target="_blank" rel="noreferrer" aria-label={`${owner.portfolio.name} (opens in a new tab)`}>
+          <span className={s.tip}>{owner.portfolio.name} ↗</span>
+          <span className={s.appIcon} aria-hidden>
+            <b>SG</b>
+            <i>✶</i>
+          </span>
+          <span className={s.dot} />
+        </a>
       </nav>
 
       {wm.wins.map((win) => {
@@ -238,7 +253,14 @@ function FolderView({ folder, onOpen }: { folder: Folder; onOpen: (i: Item) => v
             </button>
           ))}
         </div>
-      ) : (
+      ) : null}
+      {visual && folder.items.length > 4 && (
+        <a className={s.folderMore} href={owner.portfolio.href} target="_blank" rel="noreferrer">
+          <span>See the full projects on the portfolio</span>
+          <b>↗</b>
+        </a>
+      )}
+      {!visual && (
         <div className={s.folderGrid}>
           {folder.items.map((it) => (
             <button key={it.id} className={s.fileTile} onClick={() => onOpen(it)}>

@@ -135,6 +135,7 @@ function About({ item }: { item: Item }) {
         </div>
       </div>
       <div className={s.chips}>
+        <a href={owner.portfolio.href} target="_blank" rel="noreferrer">See the work ↗</a>
         <a href={owner.brand.href} target="_blank" rel="noreferrer">{owner.brand.name} ↗</a>
         <a href={socials[0].href} target="_blank" rel="noreferrer">@sid.genesis ↗</a>
         <a className={s.chipHot} href={`mailto:${owner.email}`}>Let’s talk ✶</a>

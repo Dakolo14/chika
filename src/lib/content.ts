@@ -32,6 +32,8 @@ export const owner = {
   role: "Designer · Photographer · Filmmaker",
   email: "chikacardinal@gmail.com",
   brand: { name: "Cardinal Pieces", href: "https://www.cardinalpieces.com" },
+  /** His main showcase site; the desktop links out to it from the dock, menu bar and About. */
+  portfolio: { name: "Full Portfolio", href: "https://chikamara.vercel.app/home2" },
 };
 
 export const socials = [
