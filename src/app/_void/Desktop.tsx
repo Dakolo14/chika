@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { items, owner, type Item } from "@/lib/content";
 import { useWindowManager } from "@/components/desktop/useWindowManager";
 import Window from "@/components/desktop/Window";
@@ -12,19 +12,43 @@ import { folders, type Folder } from "./folders";
 import s from "./styles.module.css";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
-const iconInk = { a: "#ffffff", b: "#ff3b1f", c: "#000000", ink: "#ffffff" };
+const iconInk = { a: "#ffffff", b: "#c4161c", c: "#000000", ink: "#ffffff" };
 
 const sizeFor = (item: Item) =>
-  item.kind === "video" ? { w: 760, h: 470 } : item.kind === "model" ? { w: 560, h: 560 } : item.kind === "gallery" ? { w: 580, h: 480 } : { w: 440, h: 320 };
+  item.kind === "video" ? { w: 820, h: 500 }
+  : item.kind === "image" ? { w: 820, h: 580 }
+  : item.kind === "model" ? { w: 560, h: 560 }
+  : item.kind === "contact" ? { w: 470, h: 540 }
+  : { w: 480, h: 420 };
+
+const byId = (id: string) => items.find((i) => i.id === id)!;
+const folderOf = (id: string) => folders.find((f) => f.items.some((i) => i.id === id));
 
 export default function Desktop() {
   const wm = useWindowManager();
   const [hovered, setHovered] = useState<string | null>(null);
-  const [cursor, setCursor] = useState({ x: 0, y: 0 });
   const [menu, setMenu] = useState<"chika" | "go" | null>(null);
-  // Hovering the dock wakes the matching 3D folder, without the cursor label.
+  // Hovering the dock wakes the matching 3D folder too.
   const [dockHover, setDockHover] = useState<string | null>(null);
-  const hoveredFolder = folders.find((f) => f.id === hovered);
+  // Image windows can page through their folder; this maps window id -> item shown.
+  const [showing, setShowing] = useState<Record<string, string>>({});
+  // Touch screens can't hover, so the folders take turns peeking while the desktop is idle.
+  const [autoPeek, setAutoPeek] = useState<string | null>(null);
+  const idle = wm.wins.every((w) => w.minimized);
+  useEffect(() => {
+    if (!idle || !window.matchMedia("(hover: none)").matches) return;
+    let n = 0;
+    const tick = setInterval(() => {
+      n = (n + 1) % (folders.length + 1);
+      setAutoPeek(n === folders.length ? null : folders[n].id);
+    }, 2600);
+    return () => {
+      clearInterval(tick);
+      setAutoPeek(null);
+    };
+  }, [idle]);
+  const focusId = hovered ?? dockHover ?? autoPeek;
+  const focused = folders.find((f) => f.id === focusId);
 
   const openItem = (item: Item) => {
     setMenu(null);
@@ -35,37 +59,55 @@ export default function Desktop() {
   // A folder with one thing in it opens that thing; otherwise it opens as a folder window.
   const openFolder = (f: Folder) => {
     setMenu(null);
+    // The window will cover the folder, so the canvas never sees the pointer leave.
+    setHovered(null);
+    document.body.style.cursor = "";
     if (f.items.length === 1 && f.items[0].kind !== "link") return openItem(f.items[0]);
-    wm.open(f.id, { w: 520, h: 340 });
+    wm.open(f.id, { w: f.items[0]?.kind === "image" ? 700 : 520, h: f.items[0]?.kind === "image" ? 500 : 360 });
   };
 
-  // A folder counts as "running" if its window, or any of its files, is open.
   const isOpen = (f: Folder) => wm.wins.some((w) => w.id === f.id || f.items.some((i) => i.id === w.id));
   const closeAll = () => {
     wm.wins.forEach((w) => wm.close(w.id));
     setMenu(null);
   };
-  const byId = (id: string) => items.find((i) => i.id === id)!;
+
+  // Esc closes the front window.
+  const { activeId, close } = wm;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && activeId && close(activeId);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeId, close]);
+
+  // The big wordmark behind the folders becomes whatever you're pointing at.
+  const word = (focused?.name ?? owner.name).toUpperCase();
+  const wordSize = useMemo(() => `min(${(92 / (word.length * 0.5)).toFixed(2)}vw, 34vh)`, [word]);
 
   return (
-    <div
-      className={s.root}
-      onPointerMove={(e) => e.pointerType === "mouse" && setCursor({ x: e.clientX, y: e.clientY })}
-      onClick={() => setMenu(null)}
-    >
-      <Scene folders={folders} hovered={hovered ?? dockHover} onHover={setHovered} onOpen={openFolder} />
+    <div className={s.root} onClick={() => setMenu(null)}>
+      {/* Wallpaper: his showreel, slowed into the background */}
+      <video className={s.wallpaper} src="/media/hero.mp4" poster="/media/hero-poster.jpg" autoPlay muted loop playsInline aria-hidden />
+      <div className={s.wash} aria-hidden />
+      <div className={s.wordmark} aria-hidden style={{ fontSize: wordSize }}>
+        <span key={word}>{word}</span>
+      </div>
+
+      <Scene folders={folders} hovered={focusId} onHover={setHovered} onOpen={openFolder} />
+      <div className={s.grain} aria-hidden />
 
       {/* macOS-style menu bar */}
       <header className={s.menubar} onClick={(e) => e.stopPropagation()}>
         <div className={s.menuWrap}>
           <button className={`${s.menuItem} ${s.brand} ${menu === "chika" ? s.menuOn : ""}`} onClick={() => setMenu(menu === "chika" ? null : "chika")}>
-            <span className={s.mark} aria-hidden>✦</span>
-            {owner.name}
+            <span className={s.mark} aria-hidden>✶</span>
+            {owner.alias}
           </button>
           {menu === "chika" && (
             <div className={s.dropdown}>
-              <button onClick={() => openItem(byId("about"))}>About {owner.name}</button>
-              <button onClick={() => openItem(byId("contact"))}>Contact…</button>
+              <button onClick={() => openItem(byId("about"))}>About {owner.alias}</button>
+              <button onClick={() => openItem(byId("contact"))}>Let’s Talk…</button>
+              <a href={owner.brand.href} target="_blank" rel="noreferrer">{owner.brand.name}<span>↗</span></a>
               <hr />
               <button onClick={closeAll} disabled={!wm.wins.length}>Close All Windows</button>
             </div>
@@ -86,31 +128,38 @@ export default function Desktop() {
         </div>
         <span className={`${s.menuDim} ${s.hideSm}`}>{owner.role}</span>
         <span className={s.spacer} />
+        <a className={`${s.menuDim} ${s.menuLink} ${s.hideSm}`} href={owner.brand.href} target="_blank" rel="noreferrer">{owner.brand.name} ↗</a>
         <span className={s.menuDim}><Clock format="long" /></span>
       </header>
 
-      {hoveredFolder && cursor.x > 0 && (
-        <div className={s.cursorLabel} style={{ left: cursor.x + 16, top: cursor.y + 16 }}>
-          <b>{hoveredFolder.name}</b>
-          <span>{hoveredFolder.note}</span>
-        </div>
-      )}
-
-      <p className={s.hint}>hover a folder to peek · click to open</p>
+      {/* Caption above the dock: what's under the pointer, or a quiet hint */}
+      <p className={s.caption} aria-live="polite">
+        {focused ? (
+          <>
+            <b>{String(focused.items.length).padStart(2, "0")}</b> {focused.items.length === 1 ? "file" : "files"} · {focused.note}
+          </>
+        ) : (
+          <>design · photo · film <i>—</i> pick a folder</>
+        )}
+      </p>
 
       {/* Dock */}
       <nav className={s.dock} aria-label="Folders">
         {folders.map((f) => (
           <button
             key={f.id}
-            className={`${s.dockItem} ${hovered === f.id ? s.dockHot : ""}`}
+            className={`${s.dockItem} ${focusId === f.id ? s.dockHot : ""}`}
             onMouseEnter={() => setDockHover(f.id)}
             onMouseLeave={() => setDockHover(null)}
             onClick={(e) => { e.stopPropagation(); openFolder(f); }}
             aria-label={f.name}
           >
             <span className={s.tip}>{f.name}</span>
-            <span className={s.miniFolder} aria-hidden><i /><b /></span>
+            <span className={s.miniFolder} aria-hidden>
+              <i />
+              {f.peek[0] && <em style={{ backgroundImage: `url("${f.peek[0]}")` }} />}
+              <b />
+            </span>
             <span className={`${s.dot} ${isOpen(f) ? s.dotOn : ""}`} />
           </button>
         ))}
@@ -118,7 +167,10 @@ export default function Desktop() {
 
       {wm.wins.map((win) => {
         const folder = folders.find((f) => f.id === win.id);
-        const item = folder ? undefined : byId(win.id);
+        const item = folder ? undefined : byId(showing[win.id] ?? win.id);
+        const siblings = item?.kind === "image" ? folderOf(item.id)?.items.filter((i) => i.kind === "image") ?? [] : [];
+        const idx = item ? siblings.findIndex((i) => i.id === item.id) : -1;
+        const go = (d: number) => setShowing((m) => ({ ...m, [win.id]: siblings[(idx + d + siblings.length) % siblings.length].id }));
         const title = folder ? folder.name : item!.label;
         const active = wm.activeId === win.id;
         return (
@@ -143,24 +195,59 @@ export default function Desktop() {
             )}
           >
             {folder ? (
-              <div className={s.folderView}>
-                <div className={s.folderMeta}>{folder.items.length} items · {folder.note}</div>
-                <div className={s.folderGrid}>
-                  {folder.items.map((it) => (
-                    <button key={it.id} className={s.fileTile} onClick={() => openItem(it)}>
-                      <Icon kind={it.kind} size={44} palette={iconInk} />
-                      <b>{it.label}</b>
-                      <span>{it.blurb}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <FolderView folder={folder} onOpen={openItem} />
             ) : (
-              <ItemContent item={item!} modelBackground="#050505" />
+              <ItemContent
+                item={item!}
+                modelBackground="#050505"
+                nav={idx >= 0 ? { index: idx, total: siblings.length, prev: () => go(-1), next: () => go(1), active } : undefined}
+              />
             )}
           </Window>
         );
       })}
+
+      <div className={s.boot} aria-hidden>
+        <span className={s.bootMark}>✶</span>
+        <span className={s.bootName}>{owner.alias}</span>
+        <span className={s.bootBar}><i /></span>
+      </div>
+    </div>
+  );
+}
+
+function FolderView({ folder, onOpen }: { folder: Folder; onOpen: (i: Item) => void }) {
+  const visual = folder.items.some((i) => i.kind === "image" || i.kind === "video");
+  return (
+    <div className={s.folderView}>
+      <div className={s.folderMeta}>
+        <span>{folder.items.length} items</span>
+        <span>{folder.note}</span>
+      </div>
+      {visual ? (
+        <div className={s.thumbGrid}>
+          {folder.items.map((it, n) => (
+            <button key={it.id} className={s.thumb} onClick={() => onOpen(it)} style={{ animationDelay: `${n * 35}ms` }}>
+              <span className={s.thumbImg} style={{ backgroundImage: `url("${it.kind === "video" ? it.poster : it.src}")` }}>
+                {it.kind === "video" && <span className={s.play}>▶</span>}
+                <span className={s.thumbNo}>{String(n + 1).padStart(2, "0")}</span>
+              </span>
+              <b>{it.title ?? it.label}</b>
+              <span>{it.blurb}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className={s.folderGrid}>
+          {folder.items.map((it) => (
+            <button key={it.id} className={s.fileTile} onClick={() => onOpen(it)}>
+              <Icon kind={it.kind} size={40} palette={iconInk} />
+              <b>{it.label}</b>
+              <span>{it.blurb}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

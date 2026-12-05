@@ -1,14 +1,128 @@
 .root {
+  --cardinal: #c4161c;
+  --cardinal-deep: #780000;
+  --anton: var(--font-anton), Impact, sans-serif;
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #000;
+  background: #050505;
   color: #fff;
   font: 12px/1.4 var(--font-geist-mono), ui-monospace, monospace;
   -webkit-tap-highlight-color: transparent;
 }
 .spacer {
   flex: 1;
+}
+
+/* ---------- Wallpaper ---------- */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.24;
+  filter: grayscale(0.4) contrast(1.1);
+  pointer-events: none;
+}
+.wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 110%, #78000099 0%, transparent 55%),
+    radial-gradient(90% 70% at 50% 40%, transparent 30%, #000000d9 100%),
+    linear-gradient(#000000b3, #00000033 30%, #00000066);
+}
+.grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+}
+
+/* Giant name behind the folders; swaps to the hovered folder */
+.wordmark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--anton);
+  line-height: 0.8;
+  white-space: nowrap;
+  transition: font-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wordmark span {
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff2e;
+  background: linear-gradient(180deg, #ffffff14, #c4161c26);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: wordIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes wordIn {
+  from { opacity: 0; transform: translateY(14%); letter-spacing: 0.04em; }
+  to { opacity: 1; transform: none; letter-spacing: 0; }
+}
+
+/* ---------- Boot splash ---------- */
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 200000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #000;
+  pointer-events: none;
+  animation: bootOut 0.6s ease 1.5s forwards;
+}
+.bootMark {
+  color: var(--cardinal);
+  font-size: 28px;
+  animation: spin 1.6s linear infinite;
+}
+.bootName {
+  font: 400 30px/1 var(--anton);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bootBar {
+  width: 140px;
+  height: 3px;
+  border-radius: 3px;
+  background: #ffffff1f;
+  overflow: hidden;
+}
+.bootBar i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  animation: load 1.3s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes load {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes bootOut {
+  to { opacity: 0; visibility: hidden; }
 }
 
 /* ---------- Menu bar (macOS touch) ---------- */
@@ -23,7 +137,7 @@
   align-items: center;
   gap: 2px;
   z-index: 100000;
-  background: #0a0a0acc;
+  background: #0a0a0a99;
   backdrop-filter: saturate(160%) blur(18px);
   -webkit-backdrop-filter: saturate(160%) blur(18px);
   border-bottom: 1px solid #ffffff14;
@@ -53,13 +167,20 @@
   font-weight: 700;
 }
 .mark {
-  color: #ff3b1f;
+  color: var(--cardinal);
   font-size: 14px;
 }
 .menuDim {
   color: #ffffff99;
   padding: 0 9px;
   white-space: nowrap;
+}
+.menuLink {
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.menuLink:hover {
+  color: #fff;
 }
 .dropdown {
   position: absolute;
@@ -75,8 +196,13 @@
   box-shadow: 0 16px 40px #000a;
   display: flex;
   flex-direction: column;
+  animation: drop 0.14s ease-out;
 }
-.dropdown button {
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.dropdown button,
+.dropdown a {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -86,13 +212,20 @@
   background: none;
   color: #fff;
   text-align: left;
+  text-decoration: none;
   font-size: 13px;
+  cursor: default;
 }
-.dropdown button span {
+.dropdown span {
   color: #ffffff66;
 }
-.dropdown button:hover:not(:disabled) {
-  background: #ff3b1f;
+.dropdown button:hover:not(:disabled),
+.dropdown a:hover {
+  background: var(--cardinal);
+}
+.dropdown button:hover span,
+.dropdown a:hover span {
+  color: #fffc;
 }
 .dropdown button:disabled {
   color: #ffffff4d;
@@ -103,39 +236,28 @@
   margin: 4px 8px;
 }
 
-/* ---------- Hover label + hint ---------- */
-.cursorLabel {
-  position: fixed;
-  z-index: 50;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: #fff;
-  color: #000;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
-}
-.cursorLabel span {
-  text-transform: none;
-  letter-spacing: 0;
-  color: #555;
-}
-.hint {
+/* ---------- Caption ---------- */
+.caption {
   position: absolute;
-  bottom: 96px;
+  bottom: calc(92px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  color: #555;
-  letter-spacing: 0.2em;
+  color: #ffffff80;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   font-size: 10px;
   white-space: nowrap;
   pointer-events: none;
+  z-index: 2;
+}
+.caption b {
+  color: var(--cardinal);
+  font-weight: 500;
+}
+.caption i {
+  font-style: normal;
+  color: var(--cardinal);
 }
 
 /* ---------- Dock (macOS touch) ---------- */
@@ -148,13 +270,13 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 8px 10px 6px;
+  padding: 8px 10px 5px;
   border-radius: 20px;
-  background: #ffffff14;
+  background: #ffffff12;
   border: 1px solid #ffffff1f;
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
-  box-shadow: 0 10px 30px #0008;
+  box-shadow: 0 10px 30px #0008, inset 0 1px 0 #ffffff14;
 }
 .dockItem {
   position: relative;
@@ -167,32 +289,33 @@
   border: 0;
   background: none;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1.3);
   transform-origin: bottom;
 }
-.dockItem:hover,
+.dockItem:hover {
+  transform: scale(1.18) translateY(-4px);
+}
 .dockHot {
-  transform: scale(1.22) translateY(-4px);
+  transform: translateY(-3px);
 }
 .tip {
   position: absolute;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 12px);
   left: 50%;
-  transform: translateX(-50%) scale(0.82);
+  transform: translateX(-50%);
   padding: 3px 9px;
   border-radius: 6px;
   background: #1c1c1eee;
   border: 1px solid #ffffff26;
   color: #fff;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.12s;
 }
-.dockItem:hover .tip,
-.dockHot .tip {
+.dockItem:hover .tip {
   opacity: 1;
 }
 /* little folder drawn in CSS, matching the 3D ones */
@@ -204,6 +327,7 @@
 }
 .miniFolder i,
 .miniFolder b,
+.miniFolder em,
 .miniFolder::before {
   position: absolute;
   border-radius: 4px;
@@ -214,7 +338,7 @@
   top: 0;
   width: 18px;
   height: 9px;
-  background: #cfcac0;
+  background: #d8d3c9;
   border-radius: 4px 4px 0 0;
 }
 .miniFolder i {
@@ -222,24 +346,34 @@
   right: 0;
   top: 5px;
   bottom: 0;
-  background: #cfcac0;
+  background: #d8d3c9;
+}
+.miniFolder em {
+  left: 4px;
+  right: 4px;
+  top: 7px;
+  height: 20px;
+  border-radius: 2px;
+  background: center / cover;
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1.3);
 }
 .miniFolder b {
   left: 0;
   right: 0;
-  top: 10px;
+  top: 11px;
   bottom: 0;
-  background: linear-gradient(#ece8df, #d6d1c6);
+  background: linear-gradient(#efebe4, #d9d4ca);
+  box-shadow: inset 2px 0 0 var(--cardinal);
   transform-origin: bottom;
-  transition: transform 0.18s;
+  transition: transform 0.22s;
 }
-.dockItem:hover .miniFolder i,
-.dockHot .miniFolder i {
-  background: #ff3b1f;
+.dockItem:hover .miniFolder em,
+.dockHot .miniFolder em {
+  transform: translateY(-5px) rotate(-3deg);
 }
 .dockItem:hover .miniFolder b,
 .dockHot .miniFolder b {
-  transform: perspective(80px) rotateX(-28deg);
+  transform: perspective(80px) rotateX(-18deg);
 }
 .dot {
   width: 4px;
@@ -252,15 +386,19 @@
 
 /* ---------- Windows: Void look, Mac chrome ---------- */
 .window {
-  background: #0b0b0b;
-  border: 1px solid #ffffff2e;
+  background: #0b0b0bf2;
+  border: 1px solid #ffffff24;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 24px 60px #000c;
+  box-shadow: 0 30px 80px #000d;
+  animation: winIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes winIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
 }
 .winActive {
-  border-color: #ffffff73;
-  box-shadow: 0 24px 60px #000c, 6px 6px 0 #ff3b1f;
+  border-color: #ffffff4d;
+  box-shadow: 0 30px 80px #000d, 0 0 0 1px #00000080, 0 0 60px -20px #c4161c99;
 }
 .titlebar {
   height: 32px;
@@ -268,24 +406,24 @@
   display: flex;
   align-items: center;
   padding: 0 12px;
-  border-bottom: 1px solid #ffffff1f;
-  background: linear-gradient(#1a1a1a, #121212);
+  border-bottom: 1px solid #ffffff1a;
+  background: linear-gradient(#1b1b1b, #121212);
   touch-action: none;
   cursor: default;
 }
 .titleText {
   flex: 1;
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #888;
+  letter-spacing: 0.06em;
+  color: #777;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 0 8px;
+  font-size: 11px;
 }
 .winActive .titleText {
-  color: #fff;
+  color: #eee;
 }
 .lights,
 .lightsSpacer {
@@ -325,19 +463,91 @@
   color: #ddd;
 }
 .body a {
-  color: #ff3b1f;
+  color: var(--cardinal);
 }
 
 /* ---------- Folder window ---------- */
 .folderView {
-  padding: 14px;
+  padding: 16px;
 }
 .folderMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   color: #666;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   font-size: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ffffff12;
+}
+.thumbGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 40%), 1fr));
+  gap: 18px 14px;
+}
+.thumb {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  animation: tileIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.thumbImg {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: #151515 center / cover no-repeat;
+  margin-bottom: 6px;
+  outline: 1px solid #ffffff14;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), outline-color 0.2s, filter 0.3s;
+  filter: saturate(0.9);
+}
+.thumb:hover .thumbImg {
+  transform: translateY(-3px);
+  outline: 2px solid var(--cardinal);
+  filter: none;
+}
+.thumbNo {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #000b;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 0 2px 12px #000;
+}
+.thumb b {
+  font: 400 15px/1.1 var(--anton);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.thumb span:last-child {
+  font-size: 10px;
+  color: #777;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .folderGrid {
   display: grid;
@@ -350,16 +560,17 @@
   align-items: flex-start;
   gap: 6px;
   padding: 12px;
-  border: 1px solid #333;
+  border: 1px solid #2a2a2a;
   border-radius: 8px;
   background: none;
   color: #fff;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
 }
 .fileTile:hover {
-  border-color: #fff;
-  box-shadow: 4px 4px 0 #ff3b1f;
+  border-color: var(--cardinal);
+  background: #c4161c14;
 }
 .fileTile b {
   font-size: 11px;
@@ -373,12 +584,19 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 700px) {
-  .hideSm,
-  .hint {
+  .hideSm {
     display: none;
   }
   .menubar {
     font-size: 12px;
+  }
+  .caption {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  .wordmark {
+    bottom: calc(110px + env(safe-area-inset-bottom));
   }
   .dock {
     gap: 2px;
@@ -396,10 +614,14 @@
   .tip {
     display: none;
   }
-  /* windows open full screen on phones: square the corners and drop the offset */
+  /* windows open full screen on phones: square the corners and drop the glow */
   .window {
     border-radius: 0;
     border-width: 1px 0 0;
+    animation-name: sheetIn;
+  }
+  @keyframes sheetIn {
+    from { transform: translateY(24px); opacity: 0; }
   }
   .winActive {
     box-shadow: none;
@@ -421,6 +643,10 @@
   .lights button span {
     opacity: 1;
   }
+  .thumbGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
   .folderGrid {
     grid-template-columns: 1fr 1fr;
   }
@@ -430,8 +656,12 @@
   }
 }
 
-@media (hover: none) {
-  .cursorLabel {
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .bootMark {
+    animation: none;
+  }
+  .wallpaper {
     display: none;
   }
 }

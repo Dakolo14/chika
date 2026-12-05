@@ -42,7 +42,7 @@ export default function Icon({
             <path d="M16 15l11-6v13l-11 7z" fill={b} stroke={ink} />
           </>
         );
-      case "gallery":
+      case "image":
         return (
           <>
             <path d="M3 9h10l2 3h14v15H3z" fill={a} stroke={ink} />
