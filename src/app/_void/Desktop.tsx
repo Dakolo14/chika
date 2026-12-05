@@ -80,9 +80,9 @@ export default function Desktop() {
     return () => window.removeEventListener("keydown", onKey);
   }, [activeId, close]);
 
-  // The big wordmark behind the folders becomes whatever you're pointing at.
-  const word = (focused?.name ?? owner.name).toUpperCase();
-  const wordSize = useMemo(() => `min(${(92 / (word.length * 0.5)).toFixed(2)}vw, 34vh)`, [word]);
+  // A big wordmark behind the folders shows the folder you're pointing at.
+  const word = focused?.name.toUpperCase() ?? "";
+  const wordSize = useMemo(() => `min(${(92 / (Math.max(1, word.length) * 0.5)).toFixed(2)}vw, 34vh)`, [word]);
 
   return (
     <div className={s.root} onClick={() => setMenu(null)}>
@@ -90,7 +90,7 @@ export default function Desktop() {
       <video className={s.wallpaper} src="/media/hero.mp4" poster="/media/hero-poster.jpg" autoPlay muted loop playsInline aria-hidden />
       <div className={s.wash} aria-hidden />
       <div className={s.wordmark} aria-hidden style={{ fontSize: wordSize }}>
-        <span key={word}>{word}</span>
+        {word && <span key={word}>{word}</span>}
       </div>
 
       <Scene folders={folders} hovered={focusId} onHover={setHovered} onOpen={openFolder} />
