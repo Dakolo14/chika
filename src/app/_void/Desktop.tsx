@@ -18,7 +18,8 @@ const sizeFor = (item: Item) =>
   item.kind === "video" ? { w: 820, h: 500 }
   : item.kind === "image" ? { w: 820, h: 580 }
   : item.kind === "model" ? { w: 560, h: 560 }
-  : item.kind === "contact" ? { w: 470, h: 540 }
+  : item.kind === "contact" ? { w: 520, h: 640 }
+  : item.kind === "about" ? { w: 540, h: 660 }
   : { w: 480, h: 420 };
 
 const byId = (id: string) => items.find((i) => i.id === id)!;

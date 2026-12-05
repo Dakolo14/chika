@@ -9,6 +9,9 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
+  /* the desktop is a fixed surface: no page scroll or rubber-banding on phones */
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {

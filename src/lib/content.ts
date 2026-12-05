@@ -122,12 +122,12 @@ export const contact: Item = {
   label: "Lets_Talk.app",
   kind: "contact",
   blurb: "Commissions & collabs",
-  body: ["Let’s make something. For commissions, collaborations and press:"],
+  body: ["Commissions, collaborations, press. Pick your class and board."],
 };
 
 export const links: Item[] = [
   ...socials.map((s): Item => ({ id: s.id, label: `${s.label}.url`, kind: "link", blurb: "Opens in a new tab", src: s.href })),
-  { id: "cardinal", label: "Cardinal_Pieces.url", kind: "link", blurb: "His clothing brand", src: owner.brand.href },
+  { id: "cardinal", label: "Cardinal_Pieces.url", kind: "link", blurb: "His brand", src: owner.brand.href },
 ];
 
 export const items: Item[] = [about, ...design, ...photography, ...films, ...links, contact];

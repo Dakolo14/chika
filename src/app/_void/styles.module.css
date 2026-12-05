@@ -318,7 +318,7 @@
 .dockItem:hover .tip {
   opacity: 1;
 }
-/* little folder drawn in CSS, matching the 3D ones */
+/* little folder drawn in CSS, matching the 3D ones: cardinal back, glass front */
 .miniFolder {
   position: relative;
   width: 44px;
@@ -336,22 +336,23 @@
   content: "";
   left: 0;
   top: 0;
-  width: 18px;
+  width: 17px;
   height: 9px;
-  background: #d8d3c9;
-  border-radius: 4px 4px 0 0;
+  background: #a50e14;
+  border-radius: 4px 6px 0 0;
 }
 .miniFolder i {
   left: 0;
   right: 0;
   top: 5px;
   bottom: 0;
-  background: #d8d3c9;
+  background: linear-gradient(#c4161c, #7d0a0f);
+  box-shadow: inset 0 1px 0 #ffffff40;
 }
 .miniFolder em {
   left: 4px;
   right: 4px;
-  top: 7px;
+  top: 8px;
   height: 20px;
   border-radius: 2px;
   background: center / cover;
@@ -360,20 +361,22 @@
 .miniFolder b {
   left: 0;
   right: 0;
-  top: 11px;
+  top: 12px;
   bottom: 0;
-  background: linear-gradient(#efebe4, #d9d4ca);
-  box-shadow: inset 2px 0 0 var(--cardinal);
+  background: linear-gradient(#ffffff59, #ffffff26);
+  border: 1px solid #ffffff4d;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   transform-origin: bottom;
   transition: transform 0.22s;
 }
 .dockItem:hover .miniFolder em,
 .dockHot .miniFolder em {
-  transform: translateY(-5px) rotate(-3deg);
+  transform: translateY(-6px) rotate(-4deg);
 }
 .dockItem:hover .miniFolder b,
 .dockHot .miniFolder b {
-  transform: perspective(80px) rotateX(-18deg);
+  transform: perspective(80px) rotateX(-22deg);
 }
 .dot {
   width: 4px;
@@ -616,6 +619,7 @@
   }
   /* windows open full screen on phones: square the corners and drop the glow */
   .window {
+    background: #0b0b0b;
     border-radius: 0;
     border-width: 1px 0 0;
     animation-name: sheetIn;
